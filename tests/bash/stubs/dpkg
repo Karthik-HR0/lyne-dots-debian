@@ -1,0 +1,34 @@
+#!/bin/bash
+# Test stand-in for dpkg over $FAKE_PKGS; -S owns only the paths listed in
+# $FAKE_OWNED ("path package" lines)
+echo "dpkg $*" >>"${STUB_LOG:-/dev/null}"
+db="${FAKE_PKGS:?FAKE_PKGS not set}"
+touch "$db"
+case "${1:-}" in
+-S | --search)
+    path="${2:-}"
+    pkg="$(grep -m1 -F "${path%/} " "${FAKE_OWNED:-/dev/null}" 2>/dev/null | cut -d' ' -f2)"
+    if [[ -n "$pkg" ]]; then
+        echo "$pkg: $path"
+    else
+        echo "dpkg-query: no path found matching pattern $path" >&2
+        exit 1
+    fi
+    ;;
+--print-architecture) echo amd64 ;;
+--print-foreign-architectures) : ;;
+--compare-versions)
+    # dpkg --compare-versions A lt B: 0 when A < B (sort -V is close enough)
+    a=$2 b=$4 op=$3
+    [[ "$(printf '%s\n%s\n' "$a" "$b" | sort -V | head -n1)" == "$a" ]]
+    case "$op" in
+    lt | le) exit 0 ;;
+    gt | ge) exit 1 ;;
+    esac
+    ;;
+-L | --listfiles)
+    exit 0
+    ;;
+*) ;;
+esac
+exit 0

@@ -1,0 +1,34 @@
+#!/bin/bash
+# Test stand-in for apt-get over $FAKE_PKGS ("name version" lines)
+# $FAKE_APT_FAIL: an operation (install, remove...) that fails
+echo "apt-get $*" >>"${STUB_LOG:-/dev/null}"
+op="${1:-}"
+shift 2>/dev/null || true
+if [[ -n "${FAKE_APT_FAIL:-}" && "$op" == "$FAKE_APT_FAIL" ]]; then
+    echo "E: failed to commit transaction (FAKE_APT_FAIL)" >&2
+    exit 100
+fi
+db="${FAKE_PKGS:?FAKE_PKGS not set}"
+touch "$db"
+names=()
+for a in "$@"; do [[ "$a" == -* ]] || names+=("$a"); done
+case "$op" in
+install)
+    added=()
+    for n in "${names[@]}"; do
+        # name=version pins from the lists (rare): the name is what dpkg knows
+        n="${n%%=*}"
+        if ! grep -q "^$n " "$db"; then
+            echo "$n 1.0" >>"$db"
+            added+=("$n")
+        fi
+    done
+    # Silent on success: a migration's own output is what the tests read
+    ;;
+update | upgrade | full-upgrade | dist-upgrade) ;;
+remove | purge)
+    for n in "${names[@]}"; do sed -i "/^${n%%=*} /d" "$db"; done
+    ;;
+autoremove | clean | autoclean) ;;
+esac
+exit 0

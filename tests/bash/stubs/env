@@ -1,0 +1,11 @@
+#!/bin/bash
+# Test stand-in for env: `sudo env DEBIAN_FRONTEND=noninteractive apt-get ...`
+# drops the assignments and runs the command through the stand-ins first
+while (($#)) && [[ "$1" == *=* && "$1" != */* ]]; do shift; done
+(($#)) || exit 0
+stubs="$(dirname "$(realpath "$0")")"
+if [[ -x "$stubs/$1" ]]; then
+    exec "$stubs/$1" "${@:2}"
+fi
+echo "env $*" >>"${STUB_LOG:-/dev/null}"
+exit 0

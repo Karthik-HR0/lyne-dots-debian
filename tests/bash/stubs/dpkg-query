@@ -1,0 +1,39 @@
+#!/bin/bash
+# Test stand-in for dpkg-query over $FAKE_PKGS. pkg_installed asks for
+# ${Status}, pkg_count for a name per line.
+echo "dpkg-query $*" >>"${STUB_LOG:-/dev/null}"
+db="${FAKE_PKGS:?FAKE_PKGS not set}"
+touch "$db"
+fmt="" names=()
+while (($#)); do
+    case "$1" in
+    -W | --show) ;;
+    -f | --showformat) fmt="$2" && shift ;;
+    -f*) fmt="${1#-f}" ;;
+    --showformat=*) fmt="${1#--showformat=}" ;;
+    -*) ;;
+    *) names+=("$1") ;;
+    esac
+    shift
+done
+if ((${#names[@]} == 0)); then
+    # pkg_count: every package, one per line
+    while read -r n _; do printf '%s\n' "$n"; done <"$db"
+    exit 0
+fi
+status=0
+for n in "${names[@]}"; do
+    line="$(grep -m1 "^$n " "$db")"
+    if [[ -z "$line" ]]; then
+        echo "dpkg-query: no packages found matching $n" >&2
+        status=1
+        continue
+    fi
+    version="${line#* }"
+    case "$fmt" in
+    *Status*) echo "install ok installed" ;;
+    *Version*) echo "$version" ;;
+    *) echo "$n" ;;
+    esac
+done
+exit $status

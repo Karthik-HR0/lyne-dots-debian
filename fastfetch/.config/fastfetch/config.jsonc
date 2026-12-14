@@ -1,0 +1,107 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "none"
+    },
+    "display": {
+        "separator": "  ",
+        "color": {
+            "keys": "blue"
+        }
+    },
+    "modules": [
+        {
+            "key": "{#2}{#blue} ╭───────────╮",
+            "type": "custom"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}user    {#2}{#blue}│",
+            "type": "title",
+            "format": "{#white}{#2}{#3}{user-name}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue}󰅐 {#white}uptime  {#2}{#blue}│",
+            "type": "uptime",
+            "format": "{#white}{#2}{#3}{days} days, {hours} hours, {minutes} mins{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue}󰣇 {#white}distro  {#2}{#blue}│",
+            "type": "os",
+            "format": "{#white}{#2}{#3}{pretty-name}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}kernel  {#2}{#blue}│",
+            "type": "kernel",
+            "format": "{#white}{#2}{#3}{release}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}cpu     {#2}{#blue}│",
+            "type": "command",
+            "shell": "/bin/bash",
+            "text": "usage=$(top -bn1 | grep 'Cpu(s)' | awk '{print int($2+$4)}'); freq=$(awk '{printf \"%.2f\", $1/1000000}' /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq); echo \"$usage% @ $freq GHz\"",
+            "format": "{#white}{#2}{#3}{result}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}wm      {#2}{#blue}│",
+            "type": "wm",
+            "format": "{#white}{#2}{#3}{pretty-name}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue}󰇄 {#white}desktop {#2}{#blue}│",
+            "type": "de",
+            "format": "{#white}{#2}{#3}{pretty-name}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}term    {#2}{#blue}│",
+            "type": "terminal",
+            "format": "{#white}{#2}{#3}{pretty-name}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}shell   {#2}{#blue}│",
+            "type": "shell",
+            "format": "{#white}{#2}{#3}{pretty-name}{#0}"
+        },
+        {
+            "type": "command",
+            "key": "{#2}{#blue} │{#0} {#blue}󰏖 {#white}apps    {#2}{#blue}│",
+            "shell": "/bin/bash",
+            // Lógica: Conta dpkg (pacotes instalados). Verifica se flatpak existe e conta. Monta a frase.
+            "text": "p=$(dpkg-query -f '${binary:Package}\\n' -W 2>/dev/null | wc -l); echo -n \"$p (dpkg)\"; if command -v flatpak >/dev/null; then f=$(flatpak list --app | wc -l); if [ \"$f\" -gt 0 ]; then echo -n \"   $f (flatpak)\"; fi; fi",
+            // Aplica a sua formatação de cor (Branco + Escuro + Itálico) no resultado
+            "format": "{#white}{#2}{#3}{result}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue}󰉉 {#white}disk    {#2}{#blue}│",
+            "type": "disk",
+            "folders": "/",
+            "format": "{#white}{#2}{#3}{size-used} / {size-total} {#0}{#3}({size-percentage})"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}memory  {#2}{#blue}│",
+            "type": "memory",
+            "format": "{#white}{#2}{#3}{used} / {total} {#0}{#3}({percentage})"
+        },
+        {
+            "type": "command",
+            "key": "{#2}{#blue} │{#0} {#blue}󱦟 {#white}os age  {#2}{#blue}│",
+            "text": "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days",
+            "format": "{#white}{#2}{#3}{result}{#0}"
+        },
+        {
+            "key": "{#2}{#blue} ├───────────┤",
+            "type": "custom"
+        },
+        {
+            "key": "{#2}{#blue} │{#0} {#blue} {#white}colors  {#2}{#blue}│",
+            "type": "colors",
+            "symbol": "circle"
+        },
+        {
+            "key": "{#2}{#blue} ╰───────────╯",
+            "type": "custom"
+        },
+        {
+            "type": "break"
+        }
+    ]
+}

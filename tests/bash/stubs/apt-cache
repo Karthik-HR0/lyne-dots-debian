@@ -1,0 +1,31 @@
+#!/bin/bash
+# Test stand-in for apt-cache: policy reads $FAKE_PKGS (a package apt has is a
+# package in it, or one listed in $FAKE_AVAILABLE), pkgnames for nvidia legs
+echo "apt-cache $*" >>"${STUB_LOG:-/dev/null}"
+db="${FAKE_PKGS:?FAKE_PKGS not set}"
+touch "$db"
+case "${1:-}" in
+policy)
+    shift
+    for p in "$@"; do
+        [[ "$p" == -* ]] && continue
+        if line="$(grep -m1 "^$p " "$db")"; then
+            printf '%s:\n  Installed: %s\n  Candidate: %s\n' "$p" "${line#* }" "${line#* }"
+        elif grep -qx "$p" "${FAKE_AVAILABLE:-/dev/null}" 2>/dev/null; then
+            printf '%s:\n  Installed: (none)\n  Candidate: 1.0\n' "$p"
+        else
+            printf '%s:\n  Installed: (none)\n  Candidate: (none)\n' "$p"
+        fi
+    done
+    ;;
+pkgnames)
+    prefix="${2:-}"
+    {
+        cut -d' ' -f1 "$db"
+        [[ -f "${FAKE_AVAILABLE:-/dev/null}" ]] && cat "$FAKE_AVAILABLE"
+    } | grep "^$prefix" | sort -u
+    ;;
+show | search | madison) ;;
+*) ;;
+esac
+exit 0
